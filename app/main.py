@@ -7,10 +7,10 @@ from fastapi import FastAPI, Header, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-# M2 (version vulnérable) : DEBUG=true vient du .env
+# M2 corrigé : debug désactivé par défaut
 DEBUG = os.getenv("DEBUG", "false").lower() == "true"
-# M1 (version vulnérable) : mot de passe admin écrit en clair dans le code
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")
+# M1 corrigé : mot de passe lu depuis la variable ADMIN_PASSWORD
+ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
 # M6 (version vulnérable) : secret JWT faible
 JWT_SECRET = os.getenv("JWT_SECRET", "changeme")
 
