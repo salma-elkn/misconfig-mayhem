@@ -1,0 +1,6 @@
+ id | username |       email        
+----+----------+--------------------
+  1 | alice    | alice@example.test
+  2 | bob      | bob@example.test
+(2 rows)
+
