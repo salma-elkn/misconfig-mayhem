@@ -1,0 +1,13 @@
+fatal: le chemin '.env' existe sur le disque, mais pas dans 'HEAD'
+Mot de passe trouvé dans Git : 
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0100     69 100     35 100     34   2633   2557                              0100     69 100     35 100     34   1665   1617                              0100     69 100     35 100     34   1426   1385                              0
+HTTP/1.1 401 Unauthorized
+date: Wed, 16 Dec 2026 11:48:45 GMT
+server: uvicorn
+content-length: 35
+content-type: application/json
+vary: Origin
+
+{"detail":"Identifiants invalides"}
