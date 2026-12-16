@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: miniapp
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: miniapp
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5432:5432"   # M5 : base exposée sur toutes les interfaces
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U miniapp -d miniapp"]
+      interval: 3s
+      retries: 10
+  api:
+    build: .
+    environment:
+      DEBUG: ${DEBUG}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      USER_PASSWORD: ${USER_PASSWORD}
+      DATABASE_URL: postgresql://miniapp:${DB_PASSWORD}@db:5432/miniapp
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
