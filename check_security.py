@@ -15,6 +15,7 @@ WEAK = ("admin123", "postgres123", "changeme", "password")
 EVIL_ORIGIN = "http://site-malveillant.com"
 
 
+
 def run(*cmd):
     return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
 
@@ -38,6 +39,7 @@ def post_json(path, data):
         method="POST",
     )
     return urllib.request.urlopen(req, timeout=5)
+
 
 
 def check_m1():
@@ -89,6 +91,13 @@ def check_m4():
     return True, "cookie avec HttpOnly et Secure"
 
 
+def check_m5():
+    config = json.loads(run("docker", "compose", "config", "--format", "json"))
+    if config["services"]["db"].get("ports"):
+        return False, "le port de la base est publié"
+    return True, "base accessible seulement sur le réseau Docker"
+
+
 def check_m6():
     try:
         resp = post_json(
@@ -106,14 +115,6 @@ def check_m6():
         if hmac.compare_digest(expected, sig):
             return False, f"le secret JWT est faible ({secret})"
     return True, "le secret JWT résiste aux secrets faibles"
-
-
-def check_m5():
-    config = json.loads(run("docker", "compose", "config", "--format", "json"))
-    if config["services"]["db"].get("ports"):
-        return False, "le port de la base est publié"
-    return True, "base accessible seulement sur le réseau Docker"
-
 
 CHECKS = {
     "M1": check_m1,
