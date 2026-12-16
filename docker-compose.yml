@@ -1,4 +1,3 @@
-# Configuration corrigée M1 à M6
 services:
   db:
     image: postgres:16
