@@ -1,6 +1,6 @@
 [OK] M1 : aucun secret versionné ou codé en dur
 [OK] M2 : message d'erreur générique
-[FAIL] M3 : CORS accepte une origine non fiable (http://site-malveillant.com)
-[FAIL] M4 : cookie sans HttpOnly
+[OK] M3 : CORS refuse les origines non fiables
+[OK] M4 : cookie avec HttpOnly et Secure
 [OK] M5 : base accessible seulement sur le réseau Docker
 [OK] M6 : le secret JWT résiste aux secrets faibles
