@@ -1,3 +1,6 @@
 [FAIL] M1 : .env est suivi par Git
 [FAIL] M2 : la stack trace est renvoyée au client
+[FAIL] M3 : CORS accepte une origine non fiable (http://site-malveillant.com)
+[FAIL] M4 : cookie sans HttpOnly
 [FAIL] M5 : le port de la base est publié
+[FAIL] M6 : le secret JWT est faible (changeme)
