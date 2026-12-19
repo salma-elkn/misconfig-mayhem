@@ -3,7 +3,8 @@ import os
 
 import jwt
 import psycopg
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 # M2 (version vulnérable) : DEBUG=true vient du .env
@@ -14,6 +15,15 @@ ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")
 JWT_SECRET = os.getenv("JWT_SECRET", "changeme")
 
 app = FastAPI(title="MiniApp", debug=DEBUG)
+
+# M3 (version vulnérable) : CORS wildcard, tous les sites sont autorisés
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 class Login(BaseModel):
@@ -41,6 +51,40 @@ def admin_login(data: Login):
         )
         return {"access_token": token}
     raise HTTPException(401, "Identifiants invalides")
+
+
+@app.post("/session/login")
+def session_login(data: Login, response: Response):
+    # M4 (version vulnérable) : cookie sans HttpOnly et sans Secure
+    if data.username == "admin" and data.password == ADMIN_PASSWORD:
+        token = jwt.encode(
+            {
+                "sub": "admin",
+                "role": "admin",
+                "exp": datetime.datetime.now(datetime.timezone.utc)
+                + datetime.timedelta(hours=1),
+            },
+            JWT_SECRET,
+            algorithm="HS256",
+        )
+        response.set_cookie(
+            key="session",
+            value=token,
+            httponly=False,
+            secure=False,
+        )
+        return {"message": "Session créée"}
+    raise HTTPException(401, "Identifiants invalides")
+
+
+@app.get("/session/me")
+def session_me(request: Request):
+    token = request.cookies.get("session", "")
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+    except jwt.PyJWTError:
+        raise HTTPException(401, "Session invalide")
+    return {"user": payload["sub"], "role": payload["role"]}
 
 
 @app.get("/admin/panel")
