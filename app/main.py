@@ -1,12 +1,17 @@
+import datetime
 import os
+
+import jwt
 import psycopg
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
 
 # M2 (version vulnérable) : DEBUG=true vient du .env
 DEBUG = os.getenv("DEBUG", "false").lower() == "true"
 # M1 (version vulnérable) : mot de passe admin écrit en clair dans le code
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")
+# M6 (version vulnérable) : secret JWT faible
+JWT_SECRET = os.getenv("JWT_SECRET", "changeme")
 
 app = FastAPI(title="MiniApp", debug=DEBUG)
 
@@ -24,8 +29,30 @@ def health():
 @app.post("/admin/login")
 def admin_login(data: Login):
     if data.username == "admin" and data.password == ADMIN_PASSWORD:
-        return {"message": "Bienvenue admin"}
+        token = jwt.encode(
+            {
+                "sub": "admin",
+                "role": "admin",
+                "exp": datetime.datetime.now(datetime.timezone.utc)
+                + datetime.timedelta(hours=1),
+            },
+            JWT_SECRET,
+            algorithm="HS256",
+        )
+        return {"access_token": token}
     raise HTTPException(401, "Identifiants invalides")
+
+
+@app.get("/admin/panel")
+def admin_panel(authorization: str = Header(default="")):
+    token = authorization.replace("Bearer ", "")
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+    except jwt.PyJWTError:
+        raise HTTPException(401, "Token invalide")
+    if payload.get("role") != "admin":
+        raise HTTPException(403, "Accès refusé")
+    return {"message": "Panneau admin secret", "user": payload["sub"]}
 
 
 @app.get("/users")
