@@ -1,0 +1,3 @@
+[FAIL] M1 : .env est suivi par Git
+[FAIL] M2 : la stack trace est renvoyée au client
+[FAIL] M5 : le port de la base est publié
