@@ -9,20 +9,22 @@ from pydantic import BaseModel
 
 # M2 corrigé : debug désactivé par défaut
 DEBUG = os.getenv("DEBUG", "false").lower() == "true"
-# M1 corrigé : mot de passe lu depuis la variable ADMIN_PASSWORD
+# M1 corrigé : mot de passe lu depuis la variable ADMIN_PASSWORD (obligatoire)
 ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
-# M6 (version vulnérable) : secret JWT faible
-JWT_SECRET = os.getenv("JWT_SECRET", "changeme")
+# M6 corrigé : secret JWT fort, obligatoire (plus de valeur par défaut "changeme")
+JWT_SECRET = os.environ["JWT_SECRET"]
+# M3 corrigé : origine autorisée configurable, plus de wildcard
+ALLOWED_ORIGIN = os.getenv("ALLOWED_ORIGIN", "http://localhost:3000")
 
 app = FastAPI(title="MiniApp", debug=DEBUG)
 
-# M3 (version vulnérable) : CORS wildcard, tous les sites sont autorisés
+# M3 corrigé : seule l'origine de confiance est autorisée
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[ALLOWED_ORIGIN],
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 
@@ -55,7 +57,7 @@ def admin_login(data: Login):
 
 @app.post("/session/login")
 def session_login(data: Login, response: Response):
-    # M4 (version vulnérable) : cookie sans HttpOnly et sans Secure
+    # M4 corrigé : cookie avec HttpOnly et Secure
     if data.username == "admin" and data.password == ADMIN_PASSWORD:
         token = jwt.encode(
             {
@@ -70,8 +72,9 @@ def session_login(data: Login, response: Response):
         response.set_cookie(
             key="session",
             value=token,
-            httponly=False,
-            secure=False,
+            httponly=True,
+            secure=True,
+            samesite="lax",
         )
         return {"message": "Session créée"}
     raise HTTPException(401, "Identifiants invalides")

@@ -18,9 +18,11 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
       USER_PASSWORD: ${USER_PASSWORD}
+      ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-http://localhost:3000}
       DATABASE_URL: postgresql://miniapp:${DB_PASSWORD}@db:5432/miniapp
     ports:
       - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
+        
